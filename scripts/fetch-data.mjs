@@ -6,6 +6,7 @@
  *    the public HTML fragment the profile page itself loads (no token needed)
  *  - repo count + stars:  GitHub REST API (public; uses GITHUB_TOKEN if set)
  *  - NeetCode problems:   folders in the neetcode-submissions repo
+ *  - LeetCode:            solved counts + daily submissions (public GraphQL API)
  *
  * Node 18+ (built-in fetch), no dependencies. Run daily by
  * .github/workflows/update-cards.yml, then render-cards.mjs draws the SVGs.
@@ -16,6 +17,7 @@ import { fileURLToPath } from "node:url";
 
 const USER = process.env.GH_PROFILE_USER || "Rahul-324";
 const NEETCODE_REPO = "neetcode-submissions";
+const LEETCODE_USER = process.env.LEETCODE_USER || "rahulsaha01";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "data", "profile.json");
 
@@ -106,6 +108,46 @@ async function neetcodeSolved() {
   }
 }
 
+async function leetcode() {
+  const query = `query($u:String!){matchedUser(username:$u){
+    submitStatsGlobal{acSubmissionNum{difficulty count}}
+    userCalendar{streak totalActiveDays submissionCalendar}}}`;
+  try {
+    const res = await fetch("https://leetcode.com/graphql", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Referer: "https://leetcode.com", "User-Agent": "Mozilla/5.0 profile-cards-bot" },
+      body: JSON.stringify({ query, variables: { u: LEETCODE_USER } }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const user = (await res.json())?.data?.matchedUser;
+    if (!user) throw new Error("user not found");
+    const solved = Object.fromEntries(user.submitStatsGlobal.acSubmissionNum.map((s) => [s.difficulty.toLowerCase(), s.count]));
+
+    // submissionCalendar: {"<unix seconds at UTC midnight>": submissions}. Build the last 365 days.
+    const cal = JSON.parse(user.userCalendar.submissionCalendar || "{}");
+    const byDate = new Map(Object.entries(cal).map(([ts, n]) => [new Date(Number(ts) * 1000).toISOString().slice(0, 10), n]));
+    const today = new Date();
+    const days = [];
+    for (let k = 364; k >= 0; k--) {
+      const date = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - k)).toISOString().slice(0, 10);
+      days.push({ date, count: byDate.get(date) ?? 0 });
+    }
+    const s = stats(days.map((d) => ({ ...d, level: 0 })));
+    return {
+      user: LEETCODE_USER,
+      solved,
+      current_streak: s.current_streak.length,
+      best_streak: Math.max(s.longest_streak.length, user.userCalendar.streak ?? 0),
+      active_days: s.active_days,
+      submissions: s.total,
+      days,
+    };
+  } catch (e) {
+    console.warn(`leetcode: ${e.message}`);
+    return null;
+  }
+}
+
 const days = await contributions();
 const data = {
   user: USER,
@@ -113,6 +155,7 @@ const data = {
   ...stats(days),
   repos: await repos(),
   neetcode_solved: await neetcodeSolved(),
+  leetcode: await leetcode(),
   days,
 };
 mkdirSync(dirname(OUT), { recursive: true });
@@ -120,5 +163,5 @@ writeFileSync(OUT, JSON.stringify(data, null, 1) + "\n");
 console.log(
   `wrote data/profile.json: ${data.total} contributions, ${data.active_days} active days, ` +
     `streak ${data.current_streak.length}/${data.longest_streak.length}, ${data.repos.count} repos, ` +
-    `${data.neetcode_solved} NeetCode problems`
+    `${data.neetcode_solved} NeetCode problems, LeetCode ${data.leetcode?.solved.all} solved / streak ${data.leetcode?.current_streak} (best ${data.leetcode?.best_streak})`
 );

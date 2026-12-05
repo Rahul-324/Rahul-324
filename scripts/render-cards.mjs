@@ -213,6 +213,16 @@ ${cells}
   return svg(W, H, body, ["serif", "serifi", "mono"], `${data.user}'s contribution graph, in blue, refreshed daily`);
 }
 
+// ---- shared: right-hand stat column -----------------------------------------
+const plural = (n, w) => `${w}${n === 1 ? "" : "s"}`;
+function stat(i, num, rest, sub, x = 628) {
+  const big = 44, y = 112 + i * 82, begin = 0.6 + i * 0.15;
+  return `<g class="sl" ${d(begin)}>${countUp(num, x, y, `font-family="${SERIF}" font-size="${big}" fill="${INK}"`, begin,
+    rest ? `<tspan font-style="italic" font-size="${big - 8}">${esc(rest)}</tspan>` : "")}
+<text x="${x}" y="${y + 22}" font-family="${SANS}" font-size="12" fill="${MUTED}">${esc(sub)}</text>
+${i < 2 ? `<line x1="${x}" x2="${W - 40}" y1="${y + 44}" y2="${y + 44}" stroke="${RULE}"/>` : ""}</g>`;
+}
+
 // ---- activity -----------------------------------------------------------------
 function activity() {
   const H = 352;
@@ -231,15 +241,6 @@ function activity() {
     bars += `<text x="${x + barW / 2}" y="${chartY + chartH + 20}" text-anchor="middle" font-family="${MONO}" font-size="10" fill="${MUTED}">${label}</text>`;
   });
 
-  const big = 44;
-  const plural = (n, w) => `${w}${n === 1 ? "" : "s"}`;
-  const stat = (i, num, rest, sub) => {
-    const y = 112 + i * 82, x = 628;
-    return `<g class="sl" ${d(0.6 + i * 0.15)}>${countUp(num, x, y, `font-family="${SERIF}" font-size="${big}" fill="${INK}"`, 0.6 + i * 0.15,
-      rest ? `<tspan font-style="italic" font-size="${big - 8}">${esc(rest)}</tspan>` : "")}
-<text x="${x}" y="${y + 22}" font-family="${SANS}" font-size="12" fill="${MUTED}">${esc(sub)}</text>
-${i < 2 ? `<line x1="${x}" x2="${W - 40}" y1="${y + 44}" y2="${y + 44}" stroke="${RULE}"/>` : ""}</g>`;
-  };
   const bestDate = new Date(best_day.date + "T00:00:00Z").toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   const body = `
 <text class="f" ${d(0)} x="40" y="52" font-family="${MONO}" font-size="11" letter-spacing="1" fill="${MUTED}">THE LAST 12 MONTHS ON GITHUB</text>
@@ -251,6 +252,59 @@ ${stat(1, active_days, ` / ${n_days}`, "days with a commit")}
 ${stat(2, best_day.count, "", `on the busiest day, ${bestDate}`)}`;
   return svg(W, H, body, ["serif", "serifi", "sans", "mono"],
     `${fmt(total)} contributions in the last 12 months. Current streak ${cur.length}, longest ${lng.length}. Busiest day ${best_day.count}.`);
+}
+
+// ---- leetcode -----------------------------------------------------------------
+const LC_LEVELS = [PAPER_DEEP, "#ffe7a3", "#ffd65c", YELLOW, "#e0a100"];
+const lcLevel = (n) => (n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4);
+function leetcode() {
+  const lc = data.leetcode;
+  const H = 352;
+  const { solved, days, current_streak: cur, best_streak: best, active_days } = lc;
+
+  // year of submissions as a compact calendar (weeks left to right)
+  const cell = 8, step = 10;
+  const offset = new Date(days[0].date + "T00:00:00Z").getUTCDay();
+  const x0 = 40, y0 = 132;
+  let cells = "";
+  // highlight the live streak: the run of active days ending today or yesterday
+  const streakDates = new Set();
+  let i = days.length - 1;
+  if (days[i].count === 0) i--;
+  for (; i >= 0 && days[i].count > 0; i--) streakDates.add(days[i].date);
+  days.forEach((day, k) => {
+    const idx = k + offset, col = Math.floor(idx / 7), row = idx % 7;
+    const x = x0 + col * step, y = y0 + row * step;
+    const ring = streakDates.has(day.date) ? ` stroke="${INK}" stroke-width="1.2"` : "";
+    cells += `<rect class="p" ${d(0.3 + col * 0.016 + row * 0.008)} x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cell}" height="${cell}" rx="2" fill="${LC_LEVELS[lcLevel(day.count)]}"${ring}><title>${day.count} on ${day.date}</title></rect>`;
+  });
+
+  // easy / medium / hard as one stacked bar under the calendar
+  const barX = x0, barY = 226, barW = 530, barH = 10;
+  const parts = [["easy", solved.easy, BLUE], ["medium", solved.medium, YELLOW], ["hard", solved.hard, RED]];
+  const sum = Math.max(1, solved.easy + solved.medium + solved.hard);
+  let bx = barX, bar = "", legend = "", lx = barX;
+  parts.forEach(([name, n, color], k) => {
+    const w = (n / sum) * barW;
+    bar += `<rect class="sl" ${d(1.0 + k * 0.12)} x="${bx.toFixed(1)}" y="${barY}" width="${Math.max(0, w - 2).toFixed(1)}" height="${barH}" rx="2" fill="${color}"/>`;
+    bx += w;
+    legend += `<rect x="${lx}" y="${barY + 27}" width="9" height="9" rx="2" fill="${color}"/><text x="${lx + 15}" y="${barY + 36}" font-family="${MONO}" font-size="11" fill="${INK_SOFT}">${n} ${name}</text>`;
+    lx += 15 + (String(n).length + name.length + 1) * 6.7 + 22;
+  });
+
+  const body = `
+<g class="f" ${d(0)}><rect class="live" x="40" y="43" width="8" height="8" rx="2" fill="${YELLOW}"/>
+<text x="56" y="52" font-family="${MONO}" font-size="11" letter-spacing="1" fill="${MUTED}">LEETCODE · @${esc(lc.user.toUpperCase())}</text></g>
+<g class="r" ${d(0.1)}>${countUp(solved.all, 40, 106, `font-family="${SERIF}" font-size="54" fill="${INK}"`, 0.1,
+  `<tspan font-style="italic"> problems solved</tspan>`, 18, 1.1)}</g>
+${cells}
+<text class="f" ${d(1.0)} x="${x0 + 53 * step + 6}" y="${y0 + 6 * step + cell}" font-family="${MONO}" font-size="10" fill="${MUTED}">today</text>
+${bar}<g class="f" ${d(1.3)}>${legend}</g>
+${stat(0, cur, plural(cur, " day"), "current streak")}
+${stat(1, best, plural(best, " day"), "best streak")}
+${stat(2, active_days, " / 365", "days with a submission")}`;
+  return svg(W, H, body, ["serif", "serifi", "sans", "mono"],
+    `LeetCode: ${solved.all} problems solved (${solved.easy} easy, ${solved.medium} medium, ${solved.hard} hard). Current streak ${cur} days, best ${best}.`);
 }
 
 // ---- tiles --------------------------------------------------------------------
@@ -304,8 +358,15 @@ write("build.svg", tile(0, "BUILD", BLUE, data.repos.count, "projects",
   "Spring Boot services, socket servers and full-stack apps, all public on GitHub.", 0.0));
 write("ai.svg", tile(1, "AI TOOLS", RED, null, "RAG + MCP",
   "DevPilot answers questions about any repo; my MCP server lets Claude read Postgres.", 0.15));
-write("learn.svg", tile(2, "LEARN", YELLOW, data.neetcode_solved ?? 0, data.neetcode_solved === 1 ? "problem" : "problems",
-  "Data structures and algorithms in Java, every NeetCode solution pushed to GitHub.", 0.3));
+if (data.leetcode) {
+  write("leetcode.svg", leetcode());
+  write("learn.svg", tile(2, "LEARN", YELLOW, data.leetcode.solved.all, "problems",
+    `Solved in Java on LeetCode, with a ${data.leetcode.best_streak}-day best streak and counting.`, 0.3));
+} else {
+  // LeetCode unreachable today: keep yesterday's leetcode.svg, fall back to NeetCode for the tile
+  write("learn.svg", tile(2, "LEARN", YELLOW, data.neetcode_solved ?? 0, data.neetcode_solved === 1 ? "problem" : "problems",
+    "Data structures and algorithms in Java, every NeetCode solution pushed to GitHub.", 0.3));
+}
 write("title-building-light.svg", title("light"));
 write("title-building-dark.svg", title("dark"));
 CONTENT.repos.forEach(([name, desc, color], i) => write(`repo-${name}.svg`, repoCard(i, name, desc, color)));
