@@ -1,0 +1,41 @@
+name: Update profile cards
+
+# Refreshes data/profile.json and every SVG in cards/ from live GitHub data.
+# Runs daily, on every push to main, and on demand from the Actions tab.
+
+"on":
+  schedule:
+    - cron: "23 1 * * *"   # 01:23 UTC = 06:53 IST, every day
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths-ignore: ["cards/**", "data/profile.json"]
+
+permissions:
+  contents: write
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch contributions, repos and NeetCode count
+        run: node scripts/fetch-data.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Render cards
+        run: node scripts/render-cards.mjs
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/profile.json cards/
+          git diff --cached --quiet || git commit -m "chore: refresh profile cards [skip ci]"
+          git push
