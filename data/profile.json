@@ -1,13 +1,13 @@
 {
  "user": "Rahul-324",
- "generated_at": "2026-12-07T09:55:06.295Z",
+ "generated_at": "2026-12-08T11:54:36.461Z",
  "total": 77,
  "active_days": 28,
- "n_days": 366,
+ "n_days": 367,
  "current_streak": {
-  "length": 2,
-  "start": "2026-12-05",
-  "end": "2026-12-06"
+  "length": 0,
+  "start": null,
+  "end": null
  },
  "longest_streak": {
   "length": 3,
@@ -125,13 +125,9 @@
   },
   "current_streak": 0,
   "best_streak": 43,
-  "active_days": 111,
-  "submissions": 550,
+  "active_days": 110,
+  "submissions": 548,
   "days": [
-   {
-    "date": "2025-12-08",
-    "count": 2
-   },
    {
     "date": "2025-12-09",
     "count": 9
@@ -1586,6 +1582,10 @@
    },
    {
     "date": "2026-12-07",
+    "count": 0
+   },
+   {
+    "date": "2026-12-08",
     "count": 0
    }
   ]
@@ -3418,6 +3418,11 @@
   },
   {
    "date": "2026-12-07",
+   "count": 0,
+   "level": 0
+  },
+  {
+   "date": "2026-12-08",
    "count": 0,
    "level": 0
   }
