@@ -1,9 +1,9 @@
 {
  "user": "Rahul-324",
- "generated_at": "2026-12-09T12:54:46.915Z",
+ "generated_at": "2026-12-10T15:27:18.731Z",
  "total": 77,
  "active_days": 28,
- "n_days": 368,
+ "n_days": 369,
  "current_streak": {
   "length": 0,
   "start": null,
@@ -123,15 +123,11 @@
    "medium": 71,
    "hard": 10
   },
-  "current_streak": 1,
+  "current_streak": 0,
   "best_streak": 43,
   "active_days": 110,
   "submissions": 540,
   "days": [
-   {
-    "date": "2025-12-10",
-    "count": 0
-   },
    {
     "date": "2025-12-11",
     "count": 11
@@ -1586,6 +1582,10 @@
    },
    {
     "date": "2026-12-09",
+    "count": 0
+   },
+   {
+    "date": "2026-12-10",
     "count": 0
    }
   ]
@@ -3428,6 +3428,11 @@
   },
   {
    "date": "2026-12-09",
+   "count": 0,
+   "level": 0
+  },
+  {
+   "date": "2026-12-10",
    "count": 0,
    "level": 0
   }
