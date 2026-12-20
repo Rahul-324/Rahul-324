@@ -1,9 +1,9 @@
 {
  "user": "Rahul-324",
- "generated_at": "2026-12-19T06:25:53.891Z",
+ "generated_at": "2026-12-20T06:33:09.416Z",
  "total": 77,
  "active_days": 28,
- "n_days": 371,
+ "n_days": 365,
  "current_streak": {
   "length": 0,
   "start": null,
@@ -118,20 +118,16 @@
  "leetcode": {
   "user": "rahulsaha01",
   "solved": {
-   "all": 163,
-   "easy": 82,
+   "all": 164,
+   "easy": 83,
    "medium": 71,
    "hard": 10
   },
-  "current_streak": 2,
+  "current_streak": 3,
   "best_streak": 43,
-  "active_days": 108,
-  "submissions": 526,
+  "active_days": 109,
+  "submissions": 527,
   "days": [
-   {
-    "date": "2025-12-20",
-    "count": 0
-   },
    {
     "date": "2025-12-21",
     "count": 0
@@ -1586,46 +1582,15 @@
    },
    {
     "date": "2026-12-19",
+    "count": 1
+   },
+   {
+    "date": "2026-12-20",
     "count": 0
    }
   ]
  },
  "days": [
-  {
-   "date": "2025-12-14",
-   "count": 0,
-   "level": 0
-  },
-  {
-   "date": "2025-12-15",
-   "count": 0,
-   "level": 0
-  },
-  {
-   "date": "2025-12-16",
-   "count": 0,
-   "level": 0
-  },
-  {
-   "date": "2025-12-17",
-   "count": 0,
-   "level": 0
-  },
-  {
-   "date": "2025-12-18",
-   "count": 0,
-   "level": 0
-  },
-  {
-   "date": "2025-12-19",
-   "count": 0,
-   "level": 0
-  },
-  {
-   "date": "2025-12-20",
-   "count": 0,
-   "level": 0
-  },
   {
    "date": "2025-12-21",
    "count": 0,
@@ -3443,6 +3408,11 @@
   },
   {
    "date": "2026-12-19",
+   "count": 0,
+   "level": 0
+  },
+  {
+   "date": "2026-12-20",
    "count": 0,
    "level": 0
   }
