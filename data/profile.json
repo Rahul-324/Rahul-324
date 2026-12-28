@@ -1,9 +1,9 @@
 {
  "user": "Rahul-324",
- "generated_at": "2026-12-27T07:22:02.093Z",
+ "generated_at": "2026-12-28T08:18:08.521Z",
  "total": 81,
  "active_days": 29,
- "n_days": 365,
+ "n_days": 366,
  "current_streak": {
   "length": 0,
   "start": null,
@@ -120,20 +120,16 @@
  "leetcode": {
   "user": "rahulsaha01",
   "solved": {
-   "all": 167,
-   "easy": 84,
+   "all": 168,
+   "easy": 85,
    "medium": 73,
    "hard": 10
   },
-  "current_streak": 0,
+  "current_streak": 1,
   "best_streak": 43,
   "active_days": 109,
-  "submissions": 528,
+  "submissions": 529,
   "days": [
-   {
-    "date": "2025-12-28",
-    "count": 1
-   },
    {
     "date": "2025-12-29",
     "count": 0
@@ -1588,6 +1584,10 @@
    },
    {
     "date": "2026-12-27",
+    "count": 2
+   },
+   {
+    "date": "2026-12-28",
     "count": 0
    }
   ]
@@ -3415,6 +3415,11 @@
   },
   {
    "date": "2026-12-27",
+   "count": 0,
+   "level": 0
+  },
+  {
+   "date": "2026-12-28",
    "count": 0,
    "level": 0
   }
